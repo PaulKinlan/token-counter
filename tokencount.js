@@ -76,7 +76,7 @@ program
         process.exit(1);
       }
 
-      console.log(`Token count (${options.tokenizer}): ${tokenCount}`);
+      console.log(tokenCount);
     } catch (error) {
       console.error("An unexpected error occurred:", error.message);
       if (error.stack) {

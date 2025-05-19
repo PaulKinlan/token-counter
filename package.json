@@ -1,11 +1,11 @@
 {
-  "name": "token-counter",
+  "name": "tcnt",
   "version": "1.0.0",
   "description": "A CLI tool to count LLM tokens in text files.",
   "type": "module",
   "main": "tokencount.js",
   "bin": {
-    "tokencount": "./tokencount.js"
+    "tcnt": "./tokencount.js"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
