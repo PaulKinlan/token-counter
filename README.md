@@ -21,7 +21,7 @@ A Node.js command-line tool to count LLM tokens in text files. It can process lo
     ```bash
     chmod +x tokencount.js
     ```
-5.  Link the package to make the `tokencount` command available globally:
+5.  Link the package to make the `tcnt` command available globally:
     ```bash
     npm link
     ```
@@ -31,13 +31,13 @@ A Node.js command-line tool to count LLM tokens in text files. It can process lo
 **Count tokens in a file:**
 
 ```bash
-tokencount /path/to/your/file.txt
+tcnt /path/to/your/file.txt
 ```
 
 **Count tokens from piped input:**
 
 ```bash
-cat /path/to/your/file.txt | tokencount
+cat /path/to/your/file.txt | tcnt
 ```
 
 **Specify a tokenizer (default is `openai-tiktoken`):**
@@ -51,7 +51,7 @@ Currently, `openai-tiktoken` is the primary supported tokenizer. A placeholder f
 **Get help:**
 
 ```bash
-tokencount --help
+tcnt --help
 ```
 
 ## Supported Tokenizers
