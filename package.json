@@ -1,0 +1,25 @@
+{
+  "name": "token-counter",
+  "version": "1.0.0",
+  "description": "A CLI tool to count LLM tokens in text files.",
+  "type": "module",
+  "main": "tokencount.js",
+  "bin": {
+    "tokencount": "./tokencount.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "llm",
+    "token",
+    "counter",
+    "cli"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "commander": "^14.0.0",
+    "tiktoken": "^1.0.21"
+  }
+}
