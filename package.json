@@ -16,7 +16,11 @@
     "counter",
     "cli"
   ],
-  "author": "",
+  "author": "Paul Kinlan",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
   "license": "ISC",
   "dependencies": {
     "commander": "^14.0.0",
