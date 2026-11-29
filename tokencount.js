@@ -2,20 +2,54 @@
 
 import { program } from "commander";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { get_encoding } from "tiktoken";
 
+const pkg = JSON.parse(
+  fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")
+);
+
 // Default tokenizer
-const DEFAULT_TOKENIZER = "openai-tiktoken";
+export const DEFAULT_TOKENIZER = "openai-tiktoken";
 // For now, gpt-2 is a common encoding name used by tiktoken.
 // We might change this if we find a more specific one for general OpenAI models or make it model-specific.
-const TIKTOKEN_ENCODING_MODEL = "gpt2";
+export const TIKTOKEN_ENCODING_MODEL = "gpt2";
+
+export function countTokens(textContent, tokenizer = DEFAULT_TOKENIZER) {
+  const selectedTokenizer = tokenizer.toLowerCase();
+
+  if (selectedTokenizer === "openai-tiktoken") {
+    const encoding = get_encoding(TIKTOKEN_ENCODING_MODEL);
+    try {
+      return encoding.encode(textContent).length;
+    } finally {
+      encoding.free();
+    }
+  }
+
+  if (selectedTokenizer === "gemini-text") {
+    console.warn(
+      `Warning: On-device Gemini text tokenizer is not yet implemented. Using '${DEFAULT_TOKENIZER}' as fallback.`
+    );
+    const encoding = get_encoding(TIKTOKEN_ENCODING_MODEL);
+    try {
+      return encoding.encode(textContent).length;
+    } finally {
+      encoding.free();
+    }
+  }
+
+  throw new Error(
+    `Unknown tokenizer "${tokenizer}". Supported: "openai-tiktoken", "gemini-text" (placeholder).`
+  );
+}
 
 program
-  .version("0.0.1")
+  .version(pkg.version)
   .description("A CLI tool to count LLM tokens in text files.")
   .option(
     "-t, --tokenizer <name>",
-    `Specify the tokenizer to use (default: "${DEFAULT_TOKENIZER}")`,
+    "Specify the tokenizer to use",
     DEFAULT_TOKENIZER
   )
   .argument(
@@ -42,6 +76,10 @@ program
           process.exit(1);
         }
       } else {
+        if (process.stdin.isTTY) {
+          program.outputHelp();
+          return;
+        }
         // Read from stdin
         textContent = await readStdin();
       }
@@ -51,28 +89,11 @@ program
         return;
       }
 
-      let tokenCount = 0;
-      const selectedTokenizer = options.tokenizer.toLowerCase();
-
-      if (selectedTokenizer === "openai-tiktoken") {
-        const encoding = get_encoding(TIKTOKEN_ENCODING_MODEL);
-        const tokens = encoding.encode(textContent);
-        tokenCount = tokens.length;
-        encoding.free(); // Important to free the encoder
-      } else if (selectedTokenizer === "gemini-text") {
-        // Placeholder for Gemini on-device tokenizer
-        console.warn(
-          `Warning: On-device Gemini text tokenizer is not yet implemented. Using '${DEFAULT_TOKENIZER}' as fallback.`
-        );
-        // Fallback to tiktoken for now
-        const encoding = get_encoding(TIKTOKEN_ENCODING_MODEL);
-        const tokens = encoding.encode(textContent);
-        tokenCount = tokens.length;
-        encoding.free();
-      } else {
-        console.error(
-          `Error: Unknown tokenizer "${options.tokenizer}". Supported: "openai-tiktoken", "gemini-text" (placeholder).`
-        );
+      let tokenCount;
+      try {
+        tokenCount = countTokens(textContent, options.tokenizer);
+      } catch (err) {
+        console.error(`Error: ${err.message}`);
         process.exit(1);
       }
 
@@ -103,8 +124,15 @@ async function readStdin() {
   });
 }
 
-program.parse(process.argv);
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
 
-if (!process.argv.slice(2).length && process.stdin.isTTY) {
-  program.outputHelp();
+if (isMainModule()) {
+  program.parse(process.argv);
 }
