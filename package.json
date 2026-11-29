@@ -8,7 +8,11 @@
     "tcnt": "./tokencount.js"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "check": "node --check tokencount.js test/tokencount.test.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "keywords": [
     "llm",
@@ -19,7 +23,7 @@
   "author": "Paul Kinlan",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://github.com/PaulKinlan/token-counter.git"
   },
   "license": "ISC",
   "dependencies": {
